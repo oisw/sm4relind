@@ -5,6 +5,8 @@ Source: https://github.com/SequentMicrosystems/4relind-rpi/tree/main/src
 */
 
 const (
+	UnixDevice = "/dev/i2c-1"
+
 	RELAY8_OUTPORT_REG_ADD byte = 0x01
 
 	RELAY_CH_NR_MIN byte = 1

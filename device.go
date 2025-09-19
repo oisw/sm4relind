@@ -37,7 +37,7 @@ func WithLogger(logger *slog.Logger) opts {
 		if logger == nil {
 			return fmt.Errorf("logger can't be nil")
 		}
-		d.logger = logger.With("module", "sm4relind")
+		d.logger = logger.With(slog.String("module", "sm4relind"))
 		return nil
 	}
 }
@@ -105,16 +105,16 @@ func (d *Device) identifyDevice(stack uint8) error {
 
 	var hw hwCfg
 	for _, hw = range hws {
-		lg := d.logger.With("addr", hexbyte("addr", hw.addr), hexbyte("reg", hw.reg))
+		lg := d.logger.With(hexbyte("addr", hw.addr), hexbyte("reg", hw.reg))
 
-		i2cDevice, err := i2c.New(hw.addr, "/dev/i2c-1")
+		i2cDevice, err := i2c.New(hw.addr, _internal.UnixDevice)
 		if err != nil {
 			lg.Debug("failed to open I2C device")
 			return fmt.Errorf("%w: %w", ErrOpenI2CDevice, err)
 		}
 		val, err := i2cDevice.ReadRegU8(hw.reg)
 		if err != nil {
-			lg.Debug("failed to read device type register", "err", err)
+			lg.Debug("failed to read device type register", slog.String("err", err.Error()))
 			i2cDevice.Close()
 			continue
 		}
@@ -136,7 +136,7 @@ func (d *Device) Read() (byte, error) {
 	lg := d.logger.With(hexbyte("reg", reg))
 	val, err := d.dev.ReadRegU8(reg)
 	if err != nil {
-		lg.Debug("failed to read register", "err", err)
+		lg.Debug("failed to read register value", slog.String("err", err.Error()))
 		return 0, err
 	}
 	if d.cardTypeCPU {
@@ -157,7 +157,7 @@ func (d *Device) Read() (byte, error) {
 func (d *Device) Write(state byte) error {
 
 	if state&0xF0 != 0 {
-		return fmt.Errorf("invalid state (only lower four bites can be set): %d", state)
+		return fmt.Errorf("invalid state (only lower four bites can be set): %#02x", state)
 	}
 
 	val := d.encodeState(state)
@@ -186,7 +186,7 @@ func (d *Device) Write(state byte) error {
 
 			lg.Debug("written value not verified", hexbyte("current", newState))
 		} else {
-			lg.Debug("failed to write register", "err", err)
+			lg.Debug("failed to write register", slog.String("err", err.Error()))
 		}
 		if attempt >= d.retries {
 			break

@@ -3,7 +3,7 @@
 Simple pure go "driver" for [Four Relays four HV Inputs 8-Layer Stackable HAT](https://sequentmicrosystems.com/products/four-relays-four-inputs-for-raspberry-pi)
 
 Based on an C library by Sequent Microsystems:
-[https://github.com/SequentMicrosystems/4relind-rpi/tree/main] (https://github.com/SequentMicrosystems/4relind-rpi/tree/main)
+[https://github.com/SequentMicrosystems/4relind-rpi/tree/main](https://github.com/SequentMicrosystems/4relind-rpi/tree/main)
 
 Warning: code was tested on one card type only
 
